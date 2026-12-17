@@ -26,7 +26,7 @@ jobs:
         uses: dceoy/opencode-action@v1.1.0
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token_workflow }}
         with:
           model: opencode/nemotron-3.5-super-vl-free
           variant: high
