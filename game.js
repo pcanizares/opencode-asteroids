@@ -70,9 +70,10 @@ const SHOOTING_STAR_SPEED  = { 1: 330, 2: 280 };
 const SHOOTING_STAR_RADIUS = { 1: 8, 2: 14 };
 const SHOOTING_STAR_TTL    = { 1: [1.8, 2.8], 2: [3.0, 4.2] };
 
-// ── Power-up: Velocidad ───────────────────────────────────────────────────────
+// ── Power-ups ────────────────────────────────────────────────────────────────
 const POWERUP_SPEED_MULT = 2;
 const POWERUP_SPEED_DURATION = 5;
+const POWERUP_TRIPLE_DURATION = 5;
 const POWERUP_TTL = 10;
 const POWERUP_RADIUS = 12;
 const POWERUP_DROP_CHANCE = 0.18;
@@ -235,6 +236,7 @@ class Ship {
     this.invincible    = 3;
     this.shootCooldown = 0;
     this.speedBoost    = 0;
+    this.tripleShot    = 0;
     this.dead          = false;
   }
 
@@ -243,6 +245,7 @@ class Ship {
     if (this.invincible    > 0) this.invincible    -= dt;
     if (this.shootCooldown > 0) this.shootCooldown -= dt;
     if (this.speedBoost    > 0) this.speedBoost    -= dt;
+    if (this.tripleShot    > 0) this.tripleShot    -= dt;
 
     const ROT   = 3.5;   // rad/s
     const THRUST = 260 * (this.speedBoost > 0 ? POWERUP_SPEED_MULT : 1);  // px/s²
@@ -269,6 +272,10 @@ class Ship {
     const NOSE = 21;
     const ox = this.x + Math.cos(this.angle) * NOSE;
     const oy = this.y + Math.sin(this.angle) * NOSE;
+    if (this.tripleShot > 0) {
+      const spread = 0.26; // ~15° por lado
+      return [-spread, 0, spread].map(offset => new Bullet(ox, oy, this.angle + offset));
+    }
     return [new Bullet(ox, oy, this.angle)];
   }
 
@@ -287,6 +294,15 @@ class Ship {
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(0, 0, this.radius + 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Indicador visual de triple disparo
+    if (this.tripleShot > 0) {
+      ctx.strokeStyle = 'rgba(255, 180, 80, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + 9, 0, Math.PI * 2);
       ctx.stroke();
     }
 
@@ -372,20 +388,22 @@ class PowerUp {
     if (this.ttl < 2 && Math.floor(this.ttl * 10) % 2 === 0) return;
 
     const pulse = 1 + Math.sin(this.age * 5) * 0.08;
+    const color = this.type === 'triple' ? '#ffb450' : '#7fdcff';
+    const label = this.type === 'triple' ? 'T' : 'V';
     ctx.save();
     ctx.translate(this.x, this.y);
 
-    ctx.strokeStyle = '#7fdcff';
+    ctx.strokeStyle = color;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(0, 0, this.radius * pulse, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = '#7fdcff';
+    ctx.fillStyle = color;
     ctx.font = 'bold 12px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('V', 0, 1);
+    ctx.fillText(label, 0, 1);
     ctx.restore();
   }
 }
@@ -522,7 +540,8 @@ function update(dt) {
         explode(a.x, a.y, a.size * 5);
         // La estrella fugaz no suelta power-up (es un bonus temporal)
         if (a.type !== 'shootingStar' && Math.random() < POWERUP_DROP_CHANCE) {
-          powerUps.push(new PowerUp(a.x, a.y, 'speed'));
+          const type = Math.random() < 0.5 ? 'speed' : 'triple';
+          powerUps.push(new PowerUp(a.x, a.y, type));
         }
         newAsteroids.push(...a.split());
       }
@@ -536,6 +555,7 @@ function update(dt) {
     if (!p.dead && !ship.dead && dist(ship, p) < ship.radius + p.radius) {
       p.dead = true;
       if (p.type === 'speed') ship.speedBoost = POWERUP_SPEED_DURATION;
+      if (p.type === 'triple') ship.tripleShot = POWERUP_TRIPLE_DURATION;
     }
   }
   powerUps = powerUps.filter(p => !p.dead);
@@ -589,6 +609,13 @@ function drawHUD() {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#7fdcff';
     ctx.fillText(`VELOCIDAD ${Math.ceil(ship.speedBoost)}s`, 14, 46);
+  }
+
+  if (ship.tripleShot > 0) {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffb450';
+    const y = ship.speedBoost > 0 ? 66 : 46;
+    ctx.fillText(`TRIPLE ${Math.ceil(ship.tripleShot)}s`, 14, y);
   }
 }
 
