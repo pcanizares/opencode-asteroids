@@ -1,0 +1,105 @@
+name: Formatear issues nuevos
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Formatear body y labels
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '<!-- issue-formatter:v1 -->';
+            const issue = context.payload.issue;
+            const body = issue.body ?? '';
+            if (body.includes(marker)) {
+              core.info('Issue ya formateado; se omite.');
+              return;
+            }
+
+            const original = body;
+            const title = issue.title || '';
+            const author = issue.user?.login || 'unknown';
+            const createdAt = issue.created_at || new Date().toISOString();
+            const number = issue.number;
+            const { owner, repo } = context.repo;
+
+            const text = `${title}\n${original}`.toLowerCase();
+            const labelsToAdd = new Set(['needs-triage']);
+            if (/\b(bug|error|fallo|crash|no funciona|roto|bloquea|regresi[oó]n)\b/i.test(text)) labelsToAdd.add('bug');
+            if (/\b(feature|mejora|sugerencia|agregar|a[ñn]adir|propuesta|enhancement|solicitud)\b/i.test(text)) labelsToAdd.add('enhancement');
+            if (/\b(duda|pregunta|c[oó]mo|how|question|ayuda|consulta)\b/i.test(text) || /\?/.test(text)) labelsToAdd.add('question');
+
+            const labelDefs = {
+              'needs-triage': { color: 'fbca04', description: 'Pendiente de triage' },
+              'bug':          { color: 'd73a4a', description: 'Algo no funciona como se espera' },
+              'enhancement':  { color: 'a2eeef', description: 'Mejora o nueva funcionalidad' },
+              'question':     { color: 'd876e3', description: 'Duda o consulta' },
+            };
+
+            for (const name of labelsToAdd) {
+              try {
+                await github.rest.issues.getLabel({ owner, repo, name });
+              } catch (e) {
+                if (e.status === 404) {
+                  const def = labelDefs[name] || { color: 'ededed', description: '' };
+                  await github.rest.issues.createLabel({ owner, repo, name, color: def.color, description: def.description });
+                  core.info(`Label creada: ${name}`);
+                } else {
+                  throw e;
+                }
+              }
+            }
+
+            const formatted = [
+              marker,
+              '## Descripción (original)',
+              '',
+              original,
+              '',
+              '---',
+              '## Contexto automático',
+              '',
+              '| Campo | Valor |',
+              '|---|---|',
+              `| Autor | @${author} |`,
+              `| Creado (UTC) | ${createdAt} |`,
+              `| Issue | #${number} |`,
+              '',
+              '## Info para reproducir / revisar (completar si aplica)',
+              '- Navegador y versión:',
+              '- Sistema operativo:',
+              '- Pasos para reproducir:',
+              '- Resultado esperado:',
+              '- Resultado actual:',
+              '- Captura/video:',
+              '',
+              '## Checklist de triage',
+              '- [ ] Reproducido',
+              '- [ ] Severidad definida',
+              '- [ ] Labels correctos',
+              '',
+            ].join('\n');
+
+            await github.rest.issues.update({
+              owner,
+              repo,
+              issue_number: number,
+              body: formatted,
+            });
+
+            await github.rest.issues.addLabels({
+              owner,
+              repo,
+              issue_number: number,
+              labels: [...labelsToAdd],
+            });
+
+            core.info(`Issue #${number} formateado con labels: ${[...labelsToAdd].join(', ')}`);
