@@ -226,10 +226,11 @@ class Asteroid {
 
 // â”€â”€ Skins de nave â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const SHIP_SKINS = [
-  { id: 'classic',  name: 'CLASICA',  stroke: '#ffffff', thrust: 'rgba(255, 130, 0, 0.85)',   thrustBoost: 'rgba(120, 220, 255, 0.9)',  boost: 'rgba(120, 220, 255, 0.55)', shape: 'classic' },
-  { id: 'neon',     name: 'NEON',     stroke: '#00f5ff', thrust: 'rgba(255, 0, 255, 0.9)',    thrustBoost: 'rgba(120, 255, 255, 0.95)', boost: 'rgba(0, 245, 255, 0.6)',    shape: 'delta'   },
-  { id: 'military', name: 'MILITAR',  stroke: '#9acd32', thrust: 'rgba(255, 180, 60, 0.9)',   thrustBoost: 'rgba(180, 255, 120, 0.95)', boost: 'rgba(154, 205, 50, 0.55)',  shape: 'classic' },
-  { id: 'retro',    name: 'RETRO',    stroke: '#ffcc66', thrust: 'rgba(255, 120, 50, 0.9)',   thrustBoost: 'rgba(255, 245, 150, 0.95)', boost: 'rgba(255, 204, 102, 0.55)', shape: 'twin'    },
+  { id: 'classic',  name: 'CLASICA',  stroke: '#ffffff', thrust: 'rgba(255, 130, 0, 0.85)',   thrustBoost: 'rgba(120, 220, 255, 0.9)',  boost: 'rgba(120, 220, 255, 0.55)', shape: 'classic', scale: 1, scoreMult: 1 },
+  { id: 'neon',     name: 'NEON',     stroke: '#00f5ff', thrust: 'rgba(255, 0, 255, 0.9)',    thrustBoost: 'rgba(120, 255, 255, 0.95)', boost: 'rgba(0, 245, 255, 0.6)',    shape: 'delta',   scale: 1, scoreMult: 1 },
+  { id: 'military', name: 'MILITAR',  stroke: '#9acd32', thrust: 'rgba(255, 180, 60, 0.9)',   thrustBoost: 'rgba(180, 255, 120, 0.95)', boost: 'rgba(154, 205, 50, 0.55)',  shape: 'classic', scale: 1, scoreMult: 1 },
+  { id: 'retro',    name: 'RETRO',    stroke: '#ffcc66', thrust: 'rgba(255, 120, 50, 0.9)',   thrustBoost: 'rgba(255, 245, 150, 0.95)', boost: 'rgba(255, 204, 102, 0.55)', shape: 'twin',    scale: 1, scoreMult: 1 },
+  { id: 'purple',   name: 'MORADA',   stroke: '#c06bff', thrust: 'rgba(255, 120, 220, 0.9)',  thrustBoost: 'rgba(220, 170, 255, 0.95)', boost: 'rgba(192, 107, 255, 0.6)',  shape: 'classic', scale: 2, scoreMult: 2 },
 ];
 let selectedSkinIndex = 0;
 const currentSkin = () => SHIP_SKINS[selectedSkinIndex];
@@ -238,13 +239,15 @@ const currentSkin = () => SHIP_SKINS[selectedSkinIndex];
 class Ship {
   constructor() { this.reset(); }
 
+  get scale() { return currentSkin().scale || 1; }
+
   reset() {
     this.x      = W / 2;
     this.y      = H / 2;
     this.angle  = -Math.PI / 2;
     this.vx     = 0;
     this.vy     = 0;
-    this.radius = 12;
+    this.radius = 12 * this.scale;
     this.thrusting     = false;
     this.invincible    = 3;
     this.shootCooldown = 0;
@@ -284,7 +287,7 @@ class Ship {
   tryShoot() {
     if (this.shootCooldown > 0 || this.dead) return [];
     this.shootCooldown = 0.2;
-    const NOSE = 21;
+    const NOSE = 21 * this.scale;
     const ox = this.x + Math.cos(this.angle) * NOSE;
     const oy = this.y + Math.sin(this.angle) * NOSE;
     if (this.tripleShot > 0) {
@@ -300,6 +303,7 @@ class Ship {
     if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0) return;
 
     const skin = currentSkin();
+    const s = this.scale;
 
     ctx.save();
     ctx.translate(this.x, this.y);
@@ -339,46 +343,46 @@ class Ship {
     // Silueta segÃºn skin
     ctx.beginPath();
     if (skin.shape === 'delta') {
-      ctx.moveTo( 20,  0);   // nariz
-      ctx.lineTo(-12, -11);  // ala izquierda
-      ctx.lineTo( -4,  0);   // muesca trasera
-      ctx.lineTo(-12,  11);  // ala derecha
+      ctx.moveTo( 20 * s,  0);       // nariz
+      ctx.lineTo(-12 * s, -11 * s);  // ala izquierda
+      ctx.lineTo( -4 * s,  0);       // muesca trasera
+      ctx.lineTo(-12 * s,  11 * s);  // ala derecha
     } else if (skin.shape === 'twin') {
-      ctx.moveTo( 20,  0);   // nariz
-      ctx.lineTo(-10, -10);  // ala izquierda
-      ctx.lineTo( -6, -3);   // muesca izq
-      ctx.lineTo(-12,  0);   // cola
-      ctx.lineTo( -6,  3);   // muesca der
-      ctx.lineTo(-10,  10);  // ala derecha
+      ctx.moveTo( 20 * s,  0);       // nariz
+      ctx.lineTo(-10 * s, -10 * s);  // ala izquierda
+      ctx.lineTo( -6 * s, -3 * s);   // muesca izq
+      ctx.lineTo(-12 * s,  0);       // cola
+      ctx.lineTo( -6 * s,  3 * s);   // muesca der
+      ctx.lineTo(-10 * s,  10 * s);  // ala derecha
     } else {
-      ctx.moveTo( 20,  0);   // nariz
-      ctx.lineTo(-12, -9);   // ala izquierda
-      ctx.lineTo( -7,  0);   // muesca trasera
-      ctx.lineTo(-12,  9);   // ala derecha
+      ctx.moveTo( 20 * s,  0);       // nariz
+      ctx.lineTo(-12 * s, -9 * s);   // ala izquierda
+      ctx.lineTo( -7 * s,  0);       // muesca trasera
+      ctx.lineTo(-12 * s,  9 * s);   // ala derecha
     }
     ctx.closePath();
     ctx.stroke();
 
     // Llama del propulsor
     if (this.thrusting && Math.random() > 0.35) {
-      const flameLen = 6 + rand(6, 14);
+      const flameLen = (6 + rand(6, 14)) * s;
       ctx.strokeStyle = this.speedBoost > 0 ? skin.thrustBoost : skin.thrust;
       if (skin.shape === 'twin') {
         ctx.beginPath();
-        ctx.moveTo(-9, -5);
-        ctx.lineTo(-9 - flameLen * 0.8, -4);
-        ctx.lineTo(-9, -3);
+        ctx.moveTo(-9 * s, -5 * s);
+        ctx.lineTo(-9 * s - flameLen * 0.8, -4 * s);
+        ctx.lineTo(-9 * s, -3 * s);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(-9, 3);
-        ctx.lineTo(-9 - flameLen * 0.8, 4);
-        ctx.lineTo(-9, 5);
+        ctx.moveTo(-9 * s, 3 * s);
+        ctx.lineTo(-9 * s - flameLen * 0.8, 4 * s);
+        ctx.lineTo(-9 * s, 5 * s);
         ctx.stroke();
       } else {
         ctx.beginPath();
-        ctx.moveTo(-8, -4);
-        ctx.lineTo(-8 - flameLen, 0);
-        ctx.lineTo(-8,  4);
+        ctx.moveTo(-8 * s, -4 * s);
+        ctx.lineTo(-8 * s - flameLen, 0);
+        ctx.lineTo(-8 * s,  4 * s);
         ctx.stroke();
       }
     }
@@ -537,7 +541,8 @@ function spawnPowerUp(x, y) {
 
 function destroyAsteroid(a, outSplits) {
   a.dead = true;
-  score += (a.scoreValue != null ? a.scoreValue : POINTS[a.size]);
+  const base = a.scoreValue != null ? a.scoreValue : POINTS[a.size];
+  score += base * (currentSkin().scoreMult || 1);
   explode(a.x, a.y, a.size * 5);
   // La estrella fugaz no suelta power-up (es un bonus temporal)
   if (a.type !== 'shootingStar' && Math.random() < POWERUP_DROP_CHANCE) {
@@ -563,6 +568,7 @@ function update(dt) {
   // Cambio de skin (disponible en cualquier estado)
   if (pressed('KeyC')) {
     selectedSkinIndex = (selectedSkinIndex + 1) % SHIP_SKINS.length;
+    if (ship) ship.radius = 12 * ship.scale;
   }
 
   if (state === 'gameover') {
