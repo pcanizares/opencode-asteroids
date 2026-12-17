@@ -46,5 +46,6 @@ Luego visita `http://localhost:3000`.
 - Partículas de explosión al destruir asteroides
 - Power-up **Velocidad** (`V`): al recogerlo duplica el empuje de la nave durante 5 segundos (aparece aleatoriamente al destruir asteroides)
 - Skins de nave seleccionables (tecla `C`): cambia la apariencia (color/silueta) de la nave y de los iconos de vida
+- Nave **Morada**: skin morada de doble tamaño; al usarla otorga el doble de puntos
 - Power-up **Triple disparo** (`T`): al recogerlo dispara 3 balas en abanico durante 5 segundos (aparece aleatoriamente al destruir asteroides)
 - Power-up **Escudo** (`E`): al recogerlo protege a la nave de una colisión con asteroide durante 8 segundos; al impactar, el escudo se consume y el asteroide se destruye
