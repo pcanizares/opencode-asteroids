@@ -5,7 +5,7 @@ const ctx = canvas.getContext('2d');
 const W = 800;
 const H = 600;
 
-// ── Input ─────────────────────────────────────────────────────────────────────
+// â”€â”€ Input â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const keys = {};
 const justPressed = {};
 
@@ -23,13 +23,13 @@ function pressed(code) {
   return val;
 }
 
-// ── Utils ─────────────────────────────────────────────────────────────────────
+// â”€â”€ Utils â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const wrap  = (v, max) => ((v % max) + max) % max;
 const dist  = (a, b)   => Math.hypot(a.x - b.x, a.y - b.y);
 const rand  = (min, max) => min + Math.random() * (max - min);
 const randInt = (min, max) => Math.floor(rand(min, max + 1));
 
-// ── Bullet ────────────────────────────────────────────────────────────────────
+// â”€â”€ Bullet â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 class Bullet {
   constructor(x, y, angle) {
     this.x = x;
@@ -57,12 +57,12 @@ class Bullet {
   }
 }
 
-// ── Asteroid ──────────────────────────────────────────────────────────────────
-const RADII  = [0, 16, 30, 50];   // por tamaño 1, 2, 3
-const SPEEDS = [0, 85, 55, 32];   // velocidad base por tamaño
-const POINTS = [0, 100, 50, 20];  // puntos por tamaño
+// â”€â”€ Asteroid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const RADII  = [0, 16, 30, 50];   // por tamaÃ±o 1, 2, 3
+const SPEEDS = [0, 85, 55, 32];   // velocidad base por tamaÃ±o
+const POINTS = [0, 100, 50, 20];  // puntos por tamaÃ±o
 
-// ── Estrella fugaz ────────────────────────────────────────────────────────────
+// â”€â”€ Estrella fugaz â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const SHOOTING_STAR_SPAWN_MIN = 6;
 const SHOOTING_STAR_SPAWN_MAX = 12;
 const SHOOTING_STAR_POINTS = { 1: 100, 2: 150 };
@@ -70,9 +70,10 @@ const SHOOTING_STAR_SPEED  = { 1: 330, 2: 280 };
 const SHOOTING_STAR_RADIUS = { 1: 8, 2: 14 };
 const SHOOTING_STAR_TTL    = { 1: [1.8, 2.8], 2: [3.0, 4.2] };
 
-// ── Power-up: Velocidad ───────────────────────────────────────────────────────
+// â”€â”€ Power-ups â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const POWERUP_SPEED_MULT = 2;
 const POWERUP_SPEED_DURATION = 5;
+const POWERUP_TRIPLE_DURATION = 5;
 const POWERUP_TTL = 10;
 const POWERUP_RADIUS = 12;
 const POWERUP_DROP_CHANCE = 0.18;
@@ -94,7 +95,7 @@ class Asteroid {
       const speed = SHOOTING_STAR_SPEED[size] + rand(-20, 20);
       this.vx = velocity ? velocity.vx : Math.cos(angle) * speed;
       this.vy = velocity ? velocity.vy : Math.sin(angle) * speed;
-      // Si nos pasan velocidad (hijas), normalizar a la velocidad propia del tamaño
+      // Si nos pasan velocidad (hijas), normalizar a la velocidad propia del tamaÃ±o
       if (velocity) {
         const mag = Math.hypot(this.vx, this.vy) || 1;
         this.vx = (this.vx / mag) * speed;
@@ -117,7 +118,7 @@ class Asteroid {
       this.rotSpeed = rand(-1.2, 1.2);
       this.rot = rand(0, Math.PI * 2);
 
-      // Polígono irregular
+      // PolÃ­gono irregular
       const n = randInt(8, 13);
       this.verts = [];
       for (let i = 0; i < n; i++) {
@@ -183,7 +184,7 @@ class Asteroid {
       ctx.arc(0, 0, this.radius + 2, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Núcleo
+      // NÃºcleo
       ctx.fillStyle = `rgba(255, 255, 230, ${alpha})`;
       ctx.beginPath();
       ctx.arc(0, 0, this.radius * 0.55, 0, Math.PI * 2);
@@ -220,7 +221,7 @@ class Asteroid {
   }
 }
 
-// ── Skins de nave ─────────────────────────────────────────────────────────────
+// â”€â”€ Skins de nave â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const SHIP_SKINS = [
   { id: 'classic',  name: 'CLASICA',  stroke: '#ffffff', thrust: 'rgba(255, 130, 0, 0.85)',   thrustBoost: 'rgba(120, 220, 255, 0.9)',  boost: 'rgba(120, 220, 255, 0.55)', shape: 'classic' },
   { id: 'neon',     name: 'NEON',     stroke: '#00f5ff', thrust: 'rgba(255, 0, 255, 0.9)',    thrustBoost: 'rgba(120, 255, 255, 0.95)', boost: 'rgba(0, 245, 255, 0.6)',    shape: 'delta'   },
@@ -230,7 +231,7 @@ const SHIP_SKINS = [
 let selectedSkinIndex = 0;
 const currentSkin = () => SHIP_SKINS[selectedSkinIndex];
 
-// ── Ship ──────────────────────────────────────────────────────────────────────
+// â”€â”€ Ship â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 class Ship {
   constructor() { this.reset(); }
 
@@ -245,6 +246,7 @@ class Ship {
     this.invincible    = 3;
     this.shootCooldown = 0;
     this.speedBoost    = 0;
+    this.tripleShot    = 0;
     this.dead          = false;
   }
 
@@ -253,9 +255,10 @@ class Ship {
     if (this.invincible    > 0) this.invincible    -= dt;
     if (this.shootCooldown > 0) this.shootCooldown -= dt;
     if (this.speedBoost    > 0) this.speedBoost    -= dt;
+    if (this.tripleShot    > 0) this.tripleShot    -= dt;
 
     const ROT   = 3.5;   // rad/s
-    const THRUST = 260 * (this.speedBoost > 0 ? POWERUP_SPEED_MULT : 1);  // px/s²
+    const THRUST = 260 * (this.speedBoost > 0 ? POWERUP_SPEED_MULT : 1);  // px/sÂ²
     const DRAG   = 0.987;
 
     if (keys['ArrowLeft'])  this.angle -= ROT * dt;
@@ -279,12 +282,16 @@ class Ship {
     const NOSE = 21;
     const ox = this.x + Math.cos(this.angle) * NOSE;
     const oy = this.y + Math.sin(this.angle) * NOSE;
+    if (this.tripleShot > 0) {
+      const spread = 0.26; // ~15Â° por lado
+      return [-spread, 0, spread].map(offset => new Bullet(ox, oy, this.angle + offset));
+    }
     return [new Bullet(ox, oy, this.angle)];
   }
 
   draw() {
     if (this.dead) return;
-    // Parpadeo durante invencibilidad de reaparición
+    // Parpadeo durante invencibilidad de reapariciÃ³n
     if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0) return;
 
     const skin = currentSkin();
@@ -302,11 +309,20 @@ class Ship {
       ctx.stroke();
     }
 
+    // Indicador visual de triple disparo
+    if (this.tripleShot > 0) {
+      ctx.strokeStyle = 'rgba(255, 180, 80, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + 9, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     ctx.strokeStyle = skin.stroke;
     ctx.lineWidth   = 1.5;
     ctx.lineJoin    = 'round';
 
-    // Silueta según skin
+    // Silueta segÃºn skin
     ctx.beginPath();
     if (skin.shape === 'delta') {
       ctx.moveTo( 20,  0);   // nariz
@@ -357,7 +373,7 @@ class Ship {
   }
 }
 
-// ── Partículas (explosión) ────────────────────────────────────────────────────
+// â”€â”€ PartÃ­culas (explosiÃ³n) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 class Particle {
   constructor(x, y) {
     this.x  = x;
@@ -389,7 +405,7 @@ class Particle {
   }
 }
 
-// ── Power-up (recogible) ──────────────────────────────────────────────────────
+// â”€â”€ Power-up (recogible) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 class PowerUp {
   constructor(x, y, type = 'speed') {
     this.x = x;
@@ -408,29 +424,31 @@ class PowerUp {
   }
 
   draw() {
-    // Parpadeo suave cuando está por expirar
+    // Parpadeo suave cuando estÃ¡ por expirar
     if (this.ttl < 2 && Math.floor(this.ttl * 10) % 2 === 0) return;
 
     const pulse = 1 + Math.sin(this.age * 5) * 0.08;
+    const color = this.type === 'triple' ? '#ffb450' : '#7fdcff';
+    const label = this.type === 'triple' ? 'T' : 'V';
     ctx.save();
     ctx.translate(this.x, this.y);
 
-    ctx.strokeStyle = '#7fdcff';
+    ctx.strokeStyle = color;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(0, 0, this.radius * pulse, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = '#7fdcff';
+    ctx.fillStyle = color;
     ctx.font = 'bold 12px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('V', 0, 1);
+    ctx.fillText(label, 0, 1);
     ctx.restore();
   }
 }
 
-// ── Estado del juego ──────────────────────────────────────────────────────────
+// â”€â”€ Estado del juego â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 let ship, bullets, asteroids, particles, powerUps;
 let score, lives, level;
 let state;      // 'playing' | 'dead' | 'gameover'
@@ -509,7 +527,7 @@ function killShip() {
   }
 }
 
-// ── Update ────────────────────────────────────────────────────────────────────
+// â”€â”€ Update â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function update(dt) {
   // Cambio de skin (disponible en cualquier estado)
   if (pressed('KeyC')) {
@@ -539,7 +557,7 @@ function update(dt) {
     bullets.push(...ship.tryShoot());
   }
 
-  // Aparición de estrella fugaz (rápida, temporal)
+  // ApariciÃ³n de estrella fugaz (rÃ¡pida, temporal)
   shootingStarTimer -= dt;
   if (shootingStarTimer <= 0) {
     spawnShootingStar();
@@ -567,7 +585,8 @@ function update(dt) {
         explode(a.x, a.y, a.size * 5);
         // La estrella fugaz no suelta power-up (es un bonus temporal)
         if (a.type !== 'shootingStar' && Math.random() < POWERUP_DROP_CHANCE) {
-          powerUps.push(new PowerUp(a.x, a.y, 'speed'));
+          const type = Math.random() < 0.5 ? 'speed' : 'triple';
+          powerUps.push(new PowerUp(a.x, a.y, type));
         }
         newAsteroids.push(...a.split());
       }
@@ -581,6 +600,7 @@ function update(dt) {
     if (!p.dead && !ship.dead && dist(ship, p) < ship.radius + p.radius) {
       p.dead = true;
       if (p.type === 'speed') ship.speedBoost = POWERUP_SPEED_DURATION;
+      if (p.type === 'triple') ship.tripleShot = POWERUP_TRIPLE_DURATION;
     }
   }
   powerUps = powerUps.filter(p => !p.dead);
@@ -599,7 +619,7 @@ function update(dt) {
   if (asteroids.length === 0) nextLevel();
 }
 
-// ── Draw ──────────────────────────────────────────────────────────────────────
+// â”€â”€ Draw â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function drawLifeIcon(x, y) {
   const skin = currentSkin();
   ctx.save();
@@ -655,6 +675,13 @@ function drawHUD() {
     ctx.fillStyle = '#7fdcff';
     ctx.fillText(`VELOCIDAD ${Math.ceil(ship.speedBoost)}s`, 14, 46);
   }
+
+  if (ship.tripleShot > 0) {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffb450';
+    const y = ship.speedBoost > 0 ? 66 : 46;
+    ctx.fillText(`TRIPLE ${Math.ceil(ship.tripleShot)}s`, 14, y);
+  }
 }
 
 function drawOverlay(title, sub) {
@@ -683,10 +710,10 @@ function draw() {
   drawHUD();
 
   if (state === 'gameover')
-    drawOverlay('GAME OVER', `PUNTAJE: ${score}   —   ESPACIO PARA REINICIAR`);
+    drawOverlay('GAME OVER', `PUNTAJE: ${score}   â€”   ESPACIO PARA REINICIAR`);
 }
 
-// ── Loop principal ────────────────────────────────────────────────────────────
+// â”€â”€ Loop principal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 let lastTime = null;
 
 function loop(ts) {
